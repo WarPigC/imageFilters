@@ -4,30 +4,34 @@ project(ImageFilters CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-
 # compile commands for clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 
-# params for compiler
+# Everything under src/ except driver (entry point) is sent into the library
+# GLOB_RECURSE searches for files in folders/subfolders, LIB_SOURCES is the list of found files and CONFIGURE_DEPENDS adds/removes items automatically
+file(GLOB_RECURSE LIB_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp)
+list(REMOVE_ITEM LIB_SOURCES ${CMAKE_SOURCE_DIR}/src/driver.cpp)
 
-# NOTE: filters/*.cpp are globbed at configure time
-# to add a new filter .cpp, re-run cmake to pick it up before building.
-file(GLOB_RECURSE FILTER_SOURCES ${CMAKE_SOURCE_DIR}/src/filters/*.cpp)
-
-set(SOURCES
-    src/driver.cpp
-    src/writer.cpp
-	src/image.cpp
-    ${FILTER_SOURCES}
-)
-list(REMOVE_ITEM ${CMAKE_SOURCE_DIR}/src/driver.cpp)
-
+# STATIC makes .o which are actively used and included. The ones who wait to be linked are silently dropped
 add_library(imagefilters_core STATIC ${LIB_SOURCES})
+# SYSTEM suppresses compiler flags as it's flagged as 'System files'
+# Adds Header directories
+target_include_directories(imagefilters_core SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/lib)
+target_include_directories(imagefilters_core PUBLIC ${CMAKE_SOURCE_DIR}/include)
+target_compile_options(imagefilters_core PRIVATE
+    -Wall
+    -Wextra
+    -Wconversion
+    -Wsign-conversion
+    -Wshadow
+    -Wpedantic
+)
+
+
 add_executable(ImageFilters src/driver.cpp)
-
 target_link_libraries(ImageFilters PRIVATE imagefilters_core)
-
+# params for compiler
 target_compile_options(ImageFilters PRIVATE
     -Wall
     -Wextra
@@ -37,12 +41,3 @@ target_compile_options(ImageFilters PRIVATE
     -Wpedantic
 )
 
-# SYSTEM suppresses warnings from /lib
-target_include_directories(ImageFilters SYSTEM PUBLIC 
-    ${CMAKE_SOURCE_DIR}/lib      # for 3rd party headers
-)
-
-
-target_include_directories(ImageFilters PUBLIC
-    ${CMAKE_SOURCE_DIR}/include      # for dev defined headers
-)
