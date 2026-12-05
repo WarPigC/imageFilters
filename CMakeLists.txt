@@ -15,6 +15,10 @@ if (ENABLE_CLANG_TIDY)
 endif()
 
 
+# Test subdir inclusion
+enable_testing()
+add_subdirectory(tests)
+
 # Everything under src/ except driver (entry point) is sent into the library
 # GLOB_RECURSE searches for files in folders/subfolders, LIB_SOURCES is the list of found files and CONFIGURE_DEPENDS adds/removes items automatically
 file(GLOB_RECURSE LIB_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp)
