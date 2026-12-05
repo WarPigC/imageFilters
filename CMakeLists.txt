@@ -7,6 +7,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # compile commands for clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Clang tidy; enable clang tidy in terminal/logs via -DENABLE_CLANG_TIDY=ON when building with preset (without build flag)
+#NOTE: enabling it via command would cache it. To remove cache/turn it off, run the same flag but OFF. (-DENABLE_CLANG_TIDY=OFF)
+option(ENABLE_CLANG_TIDY "Turn clang-tidy during build" OFF)
+if (ENABLE_CLANG_TIDY)
+    set(CMAKE_CXX_CLANG_TIDY clang-tidy)
+endif()
+
 
 # Everything under src/ except driver (entry point) is sent into the library
 # GLOB_RECURSE searches for files in folders/subfolders, LIB_SOURCES is the list of found files and CONFIGURE_DEPENDS adds/removes items automatically
